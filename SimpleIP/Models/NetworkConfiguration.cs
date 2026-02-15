@@ -4,7 +4,7 @@ namespace SimpleIP.Models
     {
         public string Name { get; set; } = string.Empty;
         public DateTime CreatedDate { get; set; } = DateTime.Now;
-        public List<AdapterConfiguration> AdapterConfigurations { get; set; } = new();
+        public List<AdapterConfiguration> AdapterConfigurations { get; set; } = [];
 
         public NetworkConfiguration() { }
 
@@ -19,9 +19,9 @@ namespace SimpleIP.Models
         public string AdapterName { get; set; } = string.Empty;
         public string InterfaceIndex { get; set; } = string.Empty;
         public bool IsDhcp { get; set; }
-        public List<IpAddressConfig> IpAddresses { get; set; } = new();
+        public List<IpAddressConfig> IpAddresses { get; set; } = [];
         public string? Gateway { get; set; }
-        public List<string> DnsServers { get; set; } = new();
+        public List<string> DnsServers { get; set; } = [];
         public bool DhcpDns { get; set; }
 
         public override string ToString() => AdapterName;

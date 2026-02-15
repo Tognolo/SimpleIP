@@ -1,11 +1,14 @@
 using SimpleIP.Models;
+using System.IO;
 using System.Text.Json;
+using System.Windows;
 
 namespace SimpleIP.Services
 {
     public class ConfigurationManager
     {
         private readonly string _configDirectory;
+        private readonly JsonSerializerOptions _options;
 
         public ConfigurationManager()
         {
@@ -18,6 +21,8 @@ namespace SimpleIP.Services
             {
                 Directory.CreateDirectory(_configDirectory);
             }
+
+            _options = new JsonSerializerOptions { WriteIndented = true };
         }
 
         public List<NetworkConfiguration> GetAllConfigurations()
@@ -41,7 +46,7 @@ namespace SimpleIP.Services
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Errore nel caricamento di {file}: {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"Error loading {file}: {ex.Message}");
                 }
             }
 
@@ -55,15 +60,14 @@ namespace SimpleIP.Services
                 var fileName = SanitizeFileName(configuration.Name) + ".json";
                 var filePath = Path.Combine(_configDirectory, fileName);
 
-                var options = new JsonSerializerOptions { WriteIndented = true };
-                var json = JsonSerializer.Serialize(configuration, options);
+                var json = JsonSerializer.Serialize(configuration, _options);
                 File.WriteAllText(filePath, json);
 
                 return true;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Errore nel salvataggio della configurazione: {ex.Message}", "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error saving configuration: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
         }
@@ -83,7 +87,7 @@ namespace SimpleIP.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Errore nel caricamento della configurazione: {ex.Message}", "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error loading configuration: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return null;
             }
         }
@@ -105,12 +109,12 @@ namespace SimpleIP.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Errore nell'eliminazione della configurazione: {ex.Message}", "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error deleting configuration: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
         }
 
-        private string SanitizeFileName(string fileName)
+        private static string SanitizeFileName(string fileName)
         {
             return Path.GetInvalidFileNameChars()
                 .Aggregate(fileName, (current, c) => current.Replace(c.ToString(), "_"));

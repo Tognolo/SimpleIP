@@ -1,5 +1,6 @@
-using System.Net.NetworkInformation;
 using System.Diagnostics;
+using System.Net.NetworkInformation;
+using System.Windows;
 
 namespace SimpleIP.Services
 {
@@ -36,7 +37,7 @@ namespace SimpleIP.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Errore nell'impostazione dell'indirizzo IP: {ex.Message}", "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error setting IP address: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
         }
@@ -50,7 +51,7 @@ namespace SimpleIP.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Errore nell'aggiunta dell'indirizzo IP secondario: {ex.Message}", "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error adding secondary IP: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
         }
@@ -65,7 +66,7 @@ namespace SimpleIP.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Errore nell'impostazione di DHCP: {ex.Message}", "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error setting DHCP: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
         }
@@ -91,7 +92,7 @@ namespace SimpleIP.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Errore nell'impostazione dei DNS: {ex.Message}", "Errore", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error setting DNS: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
         }
