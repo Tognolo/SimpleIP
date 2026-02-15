@@ -1,10 +1,15 @@
 <Window x:Class="SimpleIP.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SimpleIP.Controls"
+        xmlns:converters="clr-namespace:SimpleIP.Converters"
         Title="SimpleIP - Network Configuration Manager"
         Width="1000" Height="700"
         WindowStartupLocation="CenterScreen"
         MinWidth="800" MinHeight="500">
+    <Window.Resources>
+        <converters:InvertBooleanConverter x:Key="InvertBooleanConverter"/>
+    </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="250"/>
@@ -23,11 +28,11 @@
 
                 <TextBlock Grid.Row="0" Text="Configurations" FontWeight="Bold" Margin="0,0,0,5"/>
 
-                <ListBox Grid.Row="1" x:Name="LstConfigurations" SelectionChanged="LstConfigurations_SelectionChanged" Margin="0,0,0,10"/>
+                <ListBox Grid.Row="1" x:Name="LstConfigurations" ItemsSource="{Binding Configurations}" SelectedItem="{Binding SelectedConfiguration}" Margin="0,0,0,10"/>
 
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Height="Auto">
-                    <Button x:Name="BtnNew" Content="New" Width="70" Height="24" Click="BtnNew_Click" Margin="0,0,5,0"/>
-                    <Button x:Name="BtnDelete" Content="Delete" Width="70" Height="24" Click="BtnDelete_Click"/>
+                    <Button x:Name="BtnNew" Content="New" Width="70" Height="24" Command="{Binding NewConfigurationCommand}" Margin="0,0,5,0"/>
+                    <Button x:Name="BtnDelete" Content="Delete" Width="70" Height="24" Command="{Binding DeleteConfigurationCommand}"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -55,35 +60,85 @@
 
                 <!-- Network Adapter -->
                 <TextBlock Grid.Row="2" Text="Network Adapter:" FontWeight="Bold" Margin="0,0,0,5"/>
-                <ComboBox Grid.Row="3" x:Name="CmbAdapter" Height="24" Margin="0,0,0,10" SelectionChanged="CmbAdapter_SelectionChanged"/>
+                <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,10">
+                    <ComboBox x:Name="CmbAdapter" Height="24" Width="300" ItemsSource="{Binding AvailableAdapters}" SelectedItem="{Binding SelectedAdapter}"/>
+                    <Button x:Name="BtnImportAdapter" Content="Import from Adapter" Width="150" Height="24" Margin="10,0,0,0" Command="{Binding ImportAdapterCommand}"/>
+                </StackPanel>
+
+                <!-- DHCP Configuration -->
+                <CheckBox Grid.Row="4" Content="Use DHCP" IsChecked="{Binding IsDhcp}" Margin="0,0,0,10"/>
 
                 <!-- IP Configuration Section -->
-                <TextBlock Grid.Row="4" Text="IP Configuration" FontWeight="Bold" Margin="0,0,0,5"/>
+                <TextBlock Grid.Row="5" Text="IP Configuration" FontWeight="Bold" Margin="0,0,0,5"/>
 
-                <Grid Grid.Row="5" Margin="10,0,0,10">
+                <Grid Grid.Row="6" Margin="10,0,0,10" IsEnabled="{Binding IsDhcp, Converter={StaticResource InvertBooleanConverter}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="100"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="IP Address:" VerticalAlignment="Center" Margin="0,0,10,5"/>
-                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtIpAddress" Height="24" Margin="0,0,0,5"/>
+                    <!-- IP Addresses Header -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="IP Addresses:" FontWeight="Bold" Margin="0,0,10,0"/>
+                        <Button x:Name="BtnAddIpAddress" Content="+ Add IP" Width="100" Height="24" Command="{Binding AddIpAddressCommand}"/>
+                    </StackPanel>
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Subnet Mask:" VerticalAlignment="Center" Margin="0,0,10,5"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtSubnetMask" Height="24" Margin="0,0,0,5"/>
+                    <!-- IP Addresses List -->
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding IpAddresses}" Margin="0,0,0,10" x:Name="IpAddressesItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <local:IPAddressEntryControl Grid.Column="0" Margin="0,0,10,5"/>
+                                    <Button Grid.Column="1" Content="Remove" Width="70" Height="24" VerticalAlignment="Top" Click="BtnRemoveIpAddress_Click" Tag="{Binding}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Gateway:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="TxtGateway" Height="24"/>
+                    <!-- Gateways Header -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Gateways:" FontWeight="Bold" Margin="0,0,10,0"/>
+                        <Button x:Name="BtnAddGateway" Content="+ Add Gateway" Width="120" Height="24" Command="{Binding AddGatewayCommand}"/>
+                    </StackPanel>
+
+                    <!-- Gateways List -->
+                    <ItemsControl Grid.Row="3" ItemsSource="{Binding Gateways}" Margin="0,0,0,10" x:Name="GatewaysItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                    <local:IPAddressControl Height="24" Margin="0,0,10,0"/>
+                                    <Button Content="Remove" Width="70" Height="24" Click="BtnRemoveGateway_Click" Tag="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- DNS Servers Header -->
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="DNS Servers:" FontWeight="Bold" Margin="0,0,10,0"/>
+                        <Button x:Name="BtnAddDnsServer" Content="+ Add DNS" Width="100" Height="24" Command="{Binding AddDnsServerCommand}"/>
+                    </StackPanel>
+
+                    <!-- DNS Servers List -->
+                    <ItemsControl Grid.Row="5" ItemsSource="{Binding DnsServersList}" Margin="0,0,0,0" x:Name="DnsServersItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                    <local:IPAddressControl Height="24" Margin="0,0,10,0"/>
+                                    <Button Content="Remove" Width="70" Height="24" Click="BtnRemoveDnsServer_Click" Tag="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </Grid>
-
-                <!-- DNS Configuration Section -->
-                <TextBlock Grid.Row="6" Text="DNS Servers" FontWeight="Bold" Margin="0,10,0,5"/>
-                <TextBox Grid.Row="7" x:Name="TxtDnsServers" Height="80" Margin="10,0,0,0" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
             </Grid>
         </ScrollViewer>
     </Grid>

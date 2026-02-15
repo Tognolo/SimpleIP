@@ -1,6 +1,4 @@
-using SimpleIP.Models;
-using SimpleIP.Services;
-using System.Net.NetworkInformation;
+using SimpleIP.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -8,129 +6,65 @@ namespace SimpleIP;
 
 public partial class MainWindow : Window
 {
-    private readonly ConfigurationManager _configManager;
-    private NetworkConfiguration? _selectedConfiguration;
+    private readonly MainViewModel _viewModel;
 
     public MainWindow()
     {
         InitializeComponent();
-        _configManager = new ConfigurationManager();
+
+        _viewModel = new MainViewModel();
+        DataContext = _viewModel;
+
+        _viewModel.SetMessageAction(message => 
+            MessageBox.Show(message, "Information", MessageBoxButton.OK, MessageBoxImage.Information));
+
         LoadNetworkAdapters();
-        RefreshConfigurationsList();
+        _viewModel.LoadConfigurations();
     }
 
     private void LoadNetworkAdapters()
     {
-        CmbAdapter.Items.Clear();
-        var adapters = NetworkAdapterService.GetNetworkAdapters();
+        var adapters = SimpleIP.Services.NetworkAdapterService.GetNetworkAdapters()
+            .Select(a => a.Name)
+            .ToList();
 
-        foreach (var adapter in adapters)
-        {
-            CmbAdapter.Items.Add(adapter.Name);
-        }
+        _viewModel.SetAvailableAdapters(adapters);
     }
 
-    private void RefreshConfigurationsList()
+    private void BtnRemoveIpAddress_Click(object sender, RoutedEventArgs e)
     {
-        LstConfigurations.Items.Clear();
-        var configurations = _configManager.GetAllConfigurations();
-
-        foreach (var config in configurations)
+        if (sender is Button btn)
         {
-            LstConfigurations.Items.Add(config);
-        }
-    }
-
-    private void LstConfigurations_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (LstConfigurations.SelectedItem is NetworkConfiguration config)
-        {
-            _selectedConfiguration = config;
-            DisplayConfiguration(config);
-        }
-        else
-        {
-            ClearConfigurationDisplay();
-        }
-    }
-
-    private void DisplayConfiguration(NetworkConfiguration config)
-    {
-        TxtName.Text = config.Name;
-
-        if (config.AdapterConfigurations.Count > 0)
-        {
-            var adapterConfig = config.AdapterConfigurations[0];
-            CmbAdapter.SelectedItem = adapterConfig.AdapterName;
-
-            if (adapterConfig.IpAddresses.Count > 0)
+            var index = IpAddressesItemsControl.Items.IndexOf(btn.Tag);
+            if (index >= 0)
             {
-                var ipConfig = adapterConfig.IpAddresses[0];
-                TxtIpAddress.Text = ipConfig.IpAddress;
-                TxtSubnetMask.Text = ipConfig.SubnetMask;
+                _viewModel.RemoveIpAddress(index);
             }
-            else
+        }
+    }
+
+    private void BtnRemoveGateway_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn)
+        {
+            var index = GatewaysItemsControl.Items.IndexOf(btn.Tag);
+            if (index >= 0)
             {
-                TxtIpAddress.Clear();
-                TxtSubnetMask.Clear();
+                _viewModel.RemoveGateway(index);
             }
-
-            TxtGateway.Text = adapterConfig.Gateway ?? "";
-            TxtDnsServers.Text = string.Join(Environment.NewLine, adapterConfig.DnsServers);
-        }
-        else
-        {
-            ClearConfigurationDisplay();
         }
     }
 
-    private void ClearConfigurationDisplay()
+    private void BtnRemoveDnsServer_Click(object sender, RoutedEventArgs e)
     {
-        TxtName.Clear();
-        CmbAdapter.SelectedIndex = -1;
-        TxtIpAddress.Clear();
-        TxtSubnetMask.Clear();
-        TxtGateway.Clear();
-        TxtDnsServers.Clear();
-        _selectedConfiguration = null;
-    }
-
-    private void BtnNew_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new InputDialog("New Configuration", "Configuration Name:");
-        if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.InputValue))
+        if (sender is Button btn)
         {
-            var config = new NetworkConfiguration(dialog.InputValue);
-            _configManager.SaveConfiguration(config);
-            RefreshConfigurationsList();
+            var index = DnsServersItemsControl.Items.IndexOf(btn.Tag);
+            if (index >= 0)
+            {
+                _viewModel.RemoveDnsServer(index);
+            }
         }
-    }
-
-    private void BtnDelete_Click(object sender, RoutedEventArgs e)
-    {
-        if (_selectedConfiguration == null)
-        {
-            MessageBox.Show("Please select a configuration to delete.", "Warning", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        var result = MessageBox.Show(
-            $"Delete configuration '{_selectedConfiguration.Name}'?",
-            "Confirm Deletion",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question);
-
-        if (result == MessageBoxResult.Yes)
-        {
-            _configManager.DeleteConfiguration(_selectedConfiguration.Name);
-            RefreshConfigurationsList();
-        }
-    }
-
-    private void CmbAdapter_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        // This handler can be used for adapter-specific logic in the future
-        // For now, it's just a placeholder to handle selection changes
     }
 }
 
