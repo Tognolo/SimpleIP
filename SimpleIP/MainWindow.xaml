@@ -3,10 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:SimpleIP.Controls"
         xmlns:converters="clr-namespace:SimpleIP.Converters"
+        xmlns:vm="clr-namespace:SimpleIP.ViewModels;assembly=SimpleIP.ViewModels"
         Title="SimpleIP - Network Configuration Manager"
         Width="1000" Height="700"
         WindowStartupLocation="CenterScreen"
         MinWidth="800" MinHeight="500">
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
     <Window.Resources>
         <converters:InvertBooleanConverter x:Key="InvertBooleanConverter"/>
     </Window.Resources>
@@ -56,7 +60,7 @@
 
                 <!-- Configuration Name -->
                 <TextBlock Grid.Row="0" Text="Configuration Name:" FontWeight="Bold"/>
-                <TextBox Grid.Row="1" x:Name="TxtName" IsReadOnly="True" Height="24" Margin="0,0,0,10"/>
+                <TextBox Grid.Row="1" x:Name="TxtName" Text="{Binding ConfigurationName}" IsReadOnly="True" Height="24" Margin="0,0,0,10"/>
 
                 <!-- Network Adapter -->
                 <TextBlock Grid.Row="2" Text="Network Adapter:" FontWeight="Bold" Margin="0,0,0,5"/>

@@ -1,3 +1,4 @@
+using SimpleIP.Services;
 using SimpleIP.ViewModels;
 using System.Windows;
 using System.Windows.Controls;
@@ -12,23 +13,24 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        _viewModel = new MainViewModel();
-        DataContext = _viewModel;
+        // Prefer DataContext set in XAML; fall back to creating a ViewModel
+        _viewModel = this.DataContext as MainViewModel ?? new MainViewModel();
+        this.DataContext = _viewModel;
 
-        _viewModel.SetMessageAction(message => 
+        _viewModel.SetMessageAction(message =>
             MessageBox.Show(message, "Information", MessageBoxButton.OK, MessageBoxImage.Information));
 
-        LoadNetworkAdapters();
+        LoadNetworkAdapters(_viewModel);
         _viewModel.LoadConfigurations();
     }
 
-    private void LoadNetworkAdapters()
+    private void LoadNetworkAdapters(MainViewModel viewModel)
     {
-        var adapters = SimpleIP.Services.NetworkAdapterService.GetNetworkAdapters()
+        var adapters = NetworkAdapterService.GetNetworkAdapters()
             .Select(a => a.Name)
             .ToList();
 
-        _viewModel.SetAvailableAdapters(adapters);
+        viewModel.SetAvailableAdapters(adapters);
     }
 
     private void BtnRemoveIpAddress_Click(object sender, RoutedEventArgs e)

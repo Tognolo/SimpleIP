@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="SimpleIP.Models/SimpleIP.Models.csproj" />
+  <Project Path="SimpleIP.Tests/SimpleIP.Tests.csproj" />
+  <Project Path="SimpleIP.ViewModels/SimpleIP.ViewModels.csproj" />
   <Project Path="SimpleIP/SimpleIP.csproj" />
 </Solution>

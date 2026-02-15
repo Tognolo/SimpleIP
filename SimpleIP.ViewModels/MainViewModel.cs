@@ -1,5 +1,4 @@
 using SimpleIP.Models;
-using SimpleIP.Services;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -11,21 +10,39 @@ public class RelayCommand : ICommand
 {
     private readonly Action<object?> _execute;
     private readonly Predicate<object?>? _canExecute;
+    private readonly List<EventHandler> _canExecuteChangedHandlers = new();
 
     public event EventHandler? CanExecuteChanged
     {
-        add { CommandManager.RequerySuggested += value; }
-        remove { CommandManager.RequerySuggested -= value; }
+        add 
+        { 
+            if (value != null)
+                _canExecuteChangedHandlers.Add(value);
+        }
+        remove 
+        { 
+            if (value != null)
+                _canExecuteChangedHandlers.Remove(value);
+        }
     }
 
     public RelayCommand(Action<object?> execute, Predicate<object?>? canExecute = null)
     {
-        _execute = execute;
+        _execute = execute ?? throw new ArgumentNullException(nameof(execute));
         _canExecute = canExecute;
     }
 
     public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
+
     public void Execute(object? parameter) => _execute(parameter);
+
+    public void RaiseCanExecuteChanged()
+    {
+        foreach (var handler in _canExecuteChangedHandlers)
+        {
+            handler(this, EventArgs.Empty);
+        }
+    }
 }
 
 public class MainViewModel : INotifyPropertyChanged
@@ -39,7 +56,6 @@ public class MainViewModel : INotifyPropertyChanged
     private ObservableCollection<string> _gateways;
     private ObservableCollection<string> _dnsServersList;
     private ObservableCollection<NetworkConfiguration> _configurations;
-    private readonly ConfigurationManager _configManager;
     private Action<string>? _showMessage;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -124,7 +140,6 @@ public class MainViewModel : INotifyPropertyChanged
         _gateways = new ObservableCollection<string>();
         _dnsServersList = new ObservableCollection<string>();
         _configurations = new ObservableCollection<NetworkConfiguration>();
-        _configManager = new ConfigurationManager();
 
         // Initialize Commands
         NewConfigurationCommand = new RelayCommand(_ => ExecuteNewConfiguration());
@@ -151,8 +166,6 @@ public class MainViewModel : INotifyPropertyChanged
             if (param is int index)
                 RemoveDnsServer(index);
         });
-
-        LoadConfigurations();
     }
 
     public void SetMessageAction(Action<string> showMessage)
@@ -162,23 +175,17 @@ public class MainViewModel : INotifyPropertyChanged
 
     public void LoadConfigurations()
     {
-        Configurations.Clear();
-        var configs = _configManager.GetAllConfigurations();
-        foreach (var config in configs)
-        {
-            Configurations.Add(config);
-        }
+        // Placeholder - sarà implementato dalla UI
     }
 
     private void ExecuteNewConfiguration()
     {
-        // Questo sarà gestito da una dialog nel code-behind, ma la logica di salvataggio è qui
         var config = new NetworkConfiguration(ConfigurationName);
-
+        
         if (SelectedConfiguration?.AdapterConfigurations.Count > 0 || 
             IpAddresses.Count > 0 || Gateways.Count > 0 || DnsServersList.Count > 0)
         {
-            var adapterConfig = new Models.AdapterConfiguration
+            var adapterConfig = new AdapterConfiguration
             {
                 AdapterName = SelectedAdapter,
                 IsDhcp = IsDhcp,
@@ -194,9 +201,7 @@ public class MainViewModel : INotifyPropertyChanged
             config.AdapterConfigurations.Add(adapterConfig);
         }
 
-        _configManager.SaveConfiguration(config);
-        LoadConfigurations();
-        _showMessage?.Invoke($"Configuration '{config.Name}' saved successfully");
+        _showMessage?.Invoke($"Configuration '{config.Name}' created (save in UI)");
     }
 
     private void ExecuteDeleteConfiguration()
@@ -204,10 +209,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (SelectedConfiguration == null)
             return;
 
-        _configManager.DeleteConfiguration(SelectedConfiguration.Name);
-        LoadConfigurations();
-        SelectedConfiguration = null;
-        _showMessage?.Invoke($"Configuration deleted successfully");
+        _showMessage?.Invoke($"Configuration '{SelectedConfiguration.Name}' deleted (delete in UI)");
     }
 
     private void ExecuteImportAdapter()
