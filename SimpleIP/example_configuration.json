@@ -1,0 +1,31 @@
+{
+  "name": "Office Configuration",
+  "createdDate": "2024-01-15T10:30:00",
+  "adapterConfigurations": [
+    {
+      "adapterName": "Ethernet",
+      "interfaceIndex": "1",
+      "isDhcp": false,
+      "ipAddresses": [
+        {
+          "ipAddress": "192.168.1.100",
+          "subnetMask": "255.255.255.0"
+        },
+        {
+          "ipAddress": "192.168.1.101",
+          "subnetMask": "255.255.255.0"
+        },
+        {
+          "ipAddress": "192.168.1.102",
+          "subnetMask": "255.255.255.0"
+        }
+      ],
+      "gateway": "192.168.1.1",
+      "dnsServers": [
+        "8.8.8.8",
+        "8.8.4.4"
+      ],
+      "dhcpDns": false
+    }
+  ]
+}
