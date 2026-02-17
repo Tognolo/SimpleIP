@@ -88,7 +88,8 @@ public class MainViewModelTests
 
         // Assert
         Assert.Single(viewModel.IpAddresses);
-        Assert.Equal(("192.168.1.1", "255.255.255.0"), viewModel.IpAddresses[0]);
+        Assert.Equal("192.168.1.1", viewModel.IpAddresses[0].IpAddress);
+        Assert.Equal("255.255.255.0", viewModel.IpAddresses[0].SubnetMask);
     }
 
     [Fact]
@@ -104,7 +105,8 @@ public class MainViewModelTests
 
         // Assert
         Assert.Single(viewModel.IpAddresses);
-        Assert.Equal(("192.168.1.2", "255.255.255.0"), viewModel.IpAddresses[0]);
+        Assert.Equal("192.168.1.2", viewModel.IpAddresses[0].IpAddress);
+        Assert.Equal("255.255.255.0", viewModel.IpAddresses[0].SubnetMask);
     }
 
     [Fact]
@@ -213,7 +215,8 @@ public class MainViewModelTests
         viewModel.UpdateIpAddress(0, "10.0.0.1", "255.0.0.0");
 
         // Assert
-        Assert.Equal(("10.0.0.1", "255.0.0.0"), viewModel.IpAddresses[0]);
+        Assert.Equal("10.0.0.1", viewModel.IpAddresses[0].IpAddress);
+        Assert.Equal("255.0.0.0", viewModel.IpAddresses[0].SubnetMask);
     }
 
     [Fact]

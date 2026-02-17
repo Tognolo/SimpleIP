@@ -14,7 +14,16 @@
     <Window.Resources>
         <converters:InvertBooleanConverter x:Key="InvertBooleanConverter"/>
     </Window.Resources>
-    <Grid>
+    <DockPanel LastChildFill="True">
+        <!-- StatusBar -->
+        <StatusBar DockPanel.Dock="Bottom" Height="30" Background="#F0F0F0" BorderThickness="0,1,0,0" BorderBrush="#D0D0D0">
+            <StatusBarItem HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock Text="{Binding StatusMessage}" Foreground="#333333" FontSize="12"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Main Content Grid -->
+        <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="250"/>
             <ColumnDefinition Width="Auto"/>
@@ -35,7 +44,6 @@
                 <ListBox Grid.Row="1" x:Name="LstConfigurations" ItemsSource="{Binding Configurations}" SelectedItem="{Binding SelectedConfiguration}" Margin="0,0,0,10"/>
 
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Height="Auto">
-                    <Button x:Name="BtnNew" Content="New" Width="70" Height="24" Command="{Binding NewConfigurationCommand}" Margin="0,0,5,0"/>
                     <Button x:Name="BtnDelete" Content="Delete" Width="70" Height="24" Command="{Binding DeleteConfigurationCommand}"/>
                 </StackPanel>
             </Grid>
@@ -56,26 +64,115 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- Configuration Name -->
                 <TextBlock Grid.Row="0" Text="Configuration Name:" FontWeight="Bold"/>
-                <TextBox Grid.Row="1" x:Name="TxtName" Text="{Binding ConfigurationName}" IsReadOnly="True" Height="24" Margin="0,0,0,10"/>
+                <Grid Grid.Row="1" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" x:Name="TxtName" Text="{Binding ConfigurationName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Height="24" VerticalContentAlignment="Center"/>
+                    <Button Grid.Column="1" x:Name="BtnSave" Content="Save" Width="70" Height="24" Margin="10,0,0,0" Command="{Binding SaveConfigurationCommand}"/>
+                </Grid>
 
                 <!-- Network Adapter -->
                 <TextBlock Grid.Row="2" Text="Network Adapter:" FontWeight="Bold" Margin="0,0,0,5"/>
                 <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,10">
-                    <ComboBox x:Name="CmbAdapter" Height="24" Width="300" ItemsSource="{Binding AvailableAdapters}" SelectedItem="{Binding SelectedAdapter}"/>
+                    <ComboBox x:Name="CmbAdapter" Height="24" Width="300" ItemsSource="{Binding AvailableAdapters}" SelectedItem="{Binding SelectedAdapter, UpdateSourceTrigger=PropertyChanged}"/>
                     <Button x:Name="BtnImportAdapter" Content="Import from Adapter" Width="150" Height="24" Margin="10,0,0,0" Command="{Binding ImportAdapterCommand}"/>
+                    <Button x:Name="BtnApplyConfiguration" Content="Apply Configuration" Width="150" Height="24" Margin="10,0,0,0" Command="{Binding ApplyConfigurationCommand}"/>
                 </StackPanel>
 
-                <!-- DHCP Configuration -->
-                <CheckBox Grid.Row="4" Content="Use DHCP" IsChecked="{Binding IsDhcp}" Margin="0,0,0,10"/>
+                <!-- DHCP Configuration - IPv4 -->
+                <CheckBox Grid.Row="4" Content="Use DHCP (IPv4)" IsChecked="{Binding IsDhcpv4}" Margin="0,0,0,10"/>
 
-                <!-- IP Configuration Section -->
-                <TextBlock Grid.Row="5" Text="IP Configuration" FontWeight="Bold" Margin="0,0,0,5"/>
+                <!-- IP Configuration Section - IPv4 -->
+                <TextBlock Grid.Row="5" Text="IPv4 Configuration" FontWeight="Bold" Margin="0,0,0,5"/>
 
-                <Grid Grid.Row="6" Margin="10,0,0,10" IsEnabled="{Binding IsDhcp, Converter={StaticResource InvertBooleanConverter}}">
+                <Grid Grid.Row="6" Margin="10,0,0,10" IsEnabled="{Binding IsDhcpv4, Converter={StaticResource InvertBooleanConverter}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- IPv4 Addresses Header -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnAddIpv4Address" Content="+" Width="30" Height="24" Command="{Binding AddIpv4AddressCommand}" Margin="0,0,10,0"/>
+                        <TextBlock Text="IPv4 Addresses:" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <!-- IPv4 Addresses List -->
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding IpAddressesv4}" Margin="0,0,0,10" x:Name="IpAddressesv4ItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <local:IPAddressEntryControl Grid.Column="0" Margin="0,0,10,5" IpAddress="{Binding IpAddress}" SubnetMask="{Binding SubnetMask}"/>
+                                    <Button Grid.Column="1" Content="-" Width="30" Height="24" VerticalAlignment="Top" Click="BtnRemoveIpv4Address_Click" Tag="{Binding}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- IPv4 Gateways Header -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnAddGatewayv4" Content="+" Width="30" Height="24" Command="{Binding AddGatewayv4Command}" Margin="0,0,10,0"/>
+                        <TextBlock Text="IPv4 Gateways:" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <!-- IPv4 Gateways List -->
+                    <ItemsControl Grid.Row="3" ItemsSource="{Binding Gatewaysv4}" Margin="0,0,0,10" x:Name="Gatewaysv4ItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                    <TextBox Text="{Binding ., Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Height="24" Width="300" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
+                                    <Button Content="-" Width="30" Height="24" Click="BtnRemoveGatewayv4_Click" Tag="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- DNS Servers IPv4 Header -->
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnAddDnsServerv4" Content="+" Width="30" Height="24" Command="{Binding AddDnsServerv4Command}" Margin="0,0,10,0"/>
+                        <TextBlock Text="DNS Servers (IPv4):" FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <!-- DNS Servers IPv4 List -->
+                    <ItemsControl Grid.Row="5" ItemsSource="{Binding DnsServersListv4}" Margin="0,0,0,10" x:Name="DnsServersv4ItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                    <TextBox Text="{Binding ., Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Height="24" Width="300" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
+                                    <Button Content="-" Width="30" Height="24" Click="BtnRemoveDnsServerv4_Click" Tag="{Binding}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+
+                <!-- DHCP Configuration - IPv6 -->
+                <CheckBox Grid.Row="7" Content="Use DHCPv6" IsChecked="{Binding IsDhcpv6}" Margin="0,0,0,10"/>
+
+                <!-- IP Configuration Section - IPv6 -->
+                <TextBlock Grid.Row="8" Text="IPv6 Configuration" FontWeight="Bold" Margin="0,0,0,5"/>
+
+                <Grid Grid.Row="9" Margin="10,0,0,10" IsEnabled="{Binding IsDhcpv6, Converter={StaticResource InvertBooleanConverter}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -85,59 +182,61 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- IP Addresses Header -->
+                    <!-- IPv6 Addresses Header -->
                     <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="IP Addresses:" FontWeight="Bold" Margin="0,0,10,0"/>
-                        <Button x:Name="BtnAddIpAddress" Content="+ Add IP" Width="100" Height="24" Command="{Binding AddIpAddressCommand}"/>
+                        <Button x:Name="BtnAddIpv6Address" Content="+" Width="30" Height="24" Command="{Binding AddIpv6AddressCommand}" Margin="0,0,10,0"/>
+                        <TextBlock Text="IPv6 Addresses:" FontWeight="Bold"/>
                     </StackPanel>
 
-                    <!-- IP Addresses List -->
-                    <ItemsControl Grid.Row="1" ItemsSource="{Binding IpAddresses}" Margin="0,0,0,10" x:Name="IpAddressesItemsControl">
+                    <!-- IPv6 Addresses List -->
+                    <ItemsControl Grid.Row="1" ItemsSource="{Binding IpAddressesv6}" Margin="0,0,0,10" x:Name="IpAddressesv6ItemsControl">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="80"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <local:IPAddressEntryControl Grid.Column="0" Margin="0,0,10,5"/>
-                                    <Button Grid.Column="1" Content="Remove" Width="70" Height="24" VerticalAlignment="Top" Click="BtnRemoveIpAddress_Click" Tag="{Binding}"/>
+                                    <TextBox Grid.Column="0" Text="{Binding IpAddress}" Height="24" Margin="0,0,10,5" VerticalContentAlignment="Center"/>
+                                    <TextBox Grid.Column="1" Text="{Binding PrefixLength}" Height="24" Margin="0,0,10,5" VerticalContentAlignment="Center" TextAlignment="Center"/>
+                                    <Button Grid.Column="2" Content="-" Width="30" Height="24" VerticalAlignment="Top" Click="BtnRemoveIpv6Address_Click" Tag="{Binding}"/>
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- Gateways Header -->
+                    <!-- IPv6 Gateways Header -->
                     <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Gateways:" FontWeight="Bold" Margin="0,0,10,0"/>
-                        <Button x:Name="BtnAddGateway" Content="+ Add Gateway" Width="120" Height="24" Command="{Binding AddGatewayCommand}"/>
+                        <Button x:Name="BtnAddGatewayv6" Content="+" Width="30" Height="24" Command="{Binding AddGatewayv6Command}" Margin="0,0,10,0"/>
+                        <TextBlock Text="IPv6 Gateways:" FontWeight="Bold"/>
                     </StackPanel>
 
-                    <!-- Gateways List -->
-                    <ItemsControl Grid.Row="3" ItemsSource="{Binding Gateways}" Margin="0,0,0,10" x:Name="GatewaysItemsControl">
+                    <!-- IPv6 Gateways List -->
+                    <ItemsControl Grid.Row="3" ItemsSource="{Binding Gatewaysv6}" Margin="0,0,0,10" x:Name="Gatewaysv6ItemsControl">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-                                    <local:IPAddressControl Height="24" Margin="0,0,10,0"/>
-                                    <Button Content="Remove" Width="70" Height="24" Click="BtnRemoveGateway_Click" Tag="{Binding}"/>
+                                    <TextBox Text="{Binding ., Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Height="24" Width="300" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
+                                    <Button Content="-" Width="30" Height="24" Click="BtnRemoveGatewayv6_Click" Tag="{Binding}"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- DNS Servers Header -->
+                    <!-- DNS Servers IPv6 Header -->
                     <StackPanel Grid.Row="4" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="DNS Servers:" FontWeight="Bold" Margin="0,0,10,0"/>
-                        <Button x:Name="BtnAddDnsServer" Content="+ Add DNS" Width="100" Height="24" Command="{Binding AddDnsServerCommand}"/>
+                        <Button x:Name="BtnAddDnsServerv6" Content="+" Width="30" Height="24" Command="{Binding AddDnsServerv6Command}" Margin="0,0,10,0"/>
+                        <TextBlock Text="DNS Servers (IPv6):" FontWeight="Bold"/>
                     </StackPanel>
 
-                    <!-- DNS Servers List -->
-                    <ItemsControl Grid.Row="5" ItemsSource="{Binding DnsServersList}" Margin="0,0,0,0" x:Name="DnsServersItemsControl">
+                    <!-- DNS Servers IPv6 List -->
+                    <ItemsControl Grid.Row="5" ItemsSource="{Binding DnsServersListv6}" Margin="0,0,0,0" x:Name="DnsServersv6ItemsControl">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-                                    <local:IPAddressControl Height="24" Margin="0,0,10,0"/>
-                                    <Button Content="Remove" Width="70" Height="24" Click="BtnRemoveDnsServer_Click" Tag="{Binding}"/>
+                                    <TextBox Text="{Binding ., Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Height="24" Width="300" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
+                                    <Button Content="-" Width="30" Height="24" Click="BtnRemoveDnsServerv6_Click" Tag="{Binding}"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -145,5 +244,6 @@
                 </Grid>
             </Grid>
         </ScrollViewer>
-    </Grid>
+        </Grid>
+    </DockPanel>
 </Window>

@@ -13,9 +13,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        // Prefer DataContext set in XAML; fall back to creating a ViewModel
-        _viewModel = this.DataContext as MainViewModel ?? new MainViewModel();
-        this.DataContext = _viewModel;
+        _viewModel = (MainViewModel)this.DataContext;
 
         _viewModel.SetMessageAction(message =>
             MessageBox.Show(message, "Information", MessageBoxButton.OK, MessageBoxImage.Information));
@@ -33,26 +31,74 @@ public partial class MainWindow : Window
         viewModel.SetAvailableAdapters(adapters);
     }
 
-    private void BtnRemoveIpAddress_Click(object sender, RoutedEventArgs e)
+    private void BtnRemoveIpv4Address_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn)
         {
-            var index = IpAddressesItemsControl.Items.IndexOf(btn.Tag);
+            var index = IpAddressesv4ItemsControl.Items.IndexOf(btn.Tag);
             if (index >= 0)
             {
-                _viewModel.RemoveIpAddress(index);
+                _viewModel.RemoveIpv4Address(index);
             }
         }
     }
 
-    private void BtnRemoveGateway_Click(object sender, RoutedEventArgs e)
+    private void BtnRemoveIpv6Address_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn)
         {
-            var index = GatewaysItemsControl.Items.IndexOf(btn.Tag);
+            var index = IpAddressesv6ItemsControl.Items.IndexOf(btn.Tag);
             if (index >= 0)
             {
-                _viewModel.RemoveGateway(index);
+                _viewModel.RemoveIpv6Address(index);
+            }
+        }
+    }
+
+    private void BtnRemoveGatewayv4_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn)
+        {
+            var index = Gatewaysv4ItemsControl.Items.IndexOf(btn.Tag);
+            if (index >= 0)
+            {
+                _viewModel.RemoveGatewayv4(index);
+            }
+        }
+    }
+
+    private void BtnRemoveGatewayv6_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn)
+        {
+            var index = Gatewaysv6ItemsControl.Items.IndexOf(btn.Tag);
+            if (index >= 0)
+            {
+                _viewModel.RemoveGatewayv6(index);
+            }
+        }
+    }
+
+    private void BtnRemoveDnsServerv4_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn)
+        {
+            var index = DnsServersv4ItemsControl.Items.IndexOf(btn.Tag);
+            if (index >= 0)
+            {
+                _viewModel.RemoveDnsServerv4(index);
+            }
+        }
+    }
+
+    private void BtnRemoveDnsServerv6_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn)
+        {
+            var index = DnsServersv6ItemsControl.Items.IndexOf(btn.Tag);
+            if (index >= 0)
+            {
+                _viewModel.RemoveDnsServerv6(index);
             }
         }
     }
@@ -61,10 +107,10 @@ public partial class MainWindow : Window
     {
         if (sender is Button btn)
         {
-            var index = DnsServersItemsControl.Items.IndexOf(btn.Tag);
+            var index = DnsServersv4ItemsControl.Items.IndexOf(btn.Tag);
             if (index >= 0)
             {
-                _viewModel.RemoveDnsServer(index);
+                _viewModel.RemoveDnsServerv4(index);
             }
         }
     }
