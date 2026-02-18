@@ -17,8 +17,8 @@ public class AdapterConfiguration
     public string AdapterName { get; set; } = string.Empty;
     public bool IsDhcp { get; set; } = false;
     public bool IsDhcpV6 { get; set; } = false;
-    public string? Gateway { get; set; }
-    public string? GatewayV6 { get; set; }
+    public List<string> Gateways { get; set; } = [];
+    public List<string> GatewaysV6 { get; set; } = [];
     public List<IpAddressConfig> IpAddresses { get; set; } = [];
     public List<Ipv6AddressConfig> IpAddressesV6 { get; set; } = [];
     public List<string> DnsServersV4 { get; set; } = [];
