@@ -21,7 +21,7 @@ public class NetworkConfigurationTests
     {
         // Arrange
         var config = new NetworkConfiguration("TestConfig");
-        var adapterConfig = new AdapterConfiguration { AdapterName = "Ethernet" };
+        var adapterConfig = new Models.AdapterConfiguration { AdapterName = "Ethernet" };
 
         // Act
         config.AdapterConfigurations.Add(adapterConfig);
@@ -35,7 +35,7 @@ public class NetworkConfigurationTests
     public void AdapterConfiguration_AddIpAddress()
     {
         // Arrange
-        var adapterConfig = new AdapterConfiguration { AdapterName = "Ethernet" };
+        var adapterConfig = new Models.AdapterConfiguration { AdapterName = "Ethernet" };
         var ipConfig = new IpAddressConfig { IpAddress = "192.168.1.1", SubnetMask = "255.255.255.0" };
 
         // Act
@@ -50,7 +50,7 @@ public class NetworkConfigurationTests
     public void AdapterConfiguration_AddDnsServer()
     {
         // Arrange
-        var adapterConfig = new AdapterConfiguration { AdapterName = "Ethernet" };
+        var adapterConfig = new Models.AdapterConfiguration { AdapterName = "Ethernet" };
 
         // Act
         adapterConfig.DnsServers.Add("8.8.8.8");

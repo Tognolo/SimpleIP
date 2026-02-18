@@ -50,6 +50,7 @@ public class MainViewModel : INotifyPropertyChanged
 {
     private readonly ConfigurationPersistenceService _persistenceService;
     private NetworkConfiguration? _selectedConfiguration;
+    private AdapterConfiguration _currentAdapterConfig;
     private string _configurationName = string.Empty;
     private string _selectedAdapter = string.Empty;
     private string _statusMessage = "Ready";
@@ -178,6 +179,8 @@ public class MainViewModel : INotifyPropertyChanged
         private set => SetProperty(ref _configurations, value);
     }
 
+    public AdapterConfiguration CurrentAdapterConfig => _currentAdapterConfig;
+
     // Commands
     public ICommand DeleteConfigurationCommand { get; }
     public ICommand ImportAdapterCommand { get; }
@@ -199,6 +202,7 @@ public class MainViewModel : INotifyPropertyChanged
     public MainViewModel()
     {
         _persistenceService = new ConfigurationPersistenceService();
+        _currentAdapterConfig = new AdapterConfiguration();
 
         _availableAdapters = [];
         _ipAddressesv4 = [];
@@ -314,36 +318,28 @@ public class MainViewModel : INotifyPropertyChanged
         // Clear existing adapter configurations
         SelectedConfiguration.AdapterConfigurations.Clear();
 
-        var adapterConfig = new AdapterConfiguration
-        {
-            AdapterName = SelectedAdapter,
-            IsDhcp = IsDhcpv4,
-            IsDhcpV6 = IsDhcpv6,
-            Gateway = Gatewaysv4.FirstOrDefault() ?? string.Empty,
-            GatewayV6 = Gatewaysv6.FirstOrDefault() ?? string.Empty,
-            DnsServersV4 = DnsServersListv4.Where(d => !string.IsNullOrEmpty(d)).ToList(),
-            DnsServersV6 = DnsServersListv6.Where(d => !string.IsNullOrEmpty(d)).ToList()
-        };
+        // Populate current adapter config from UI state
+        _currentAdapterConfig.AdapterName = SelectedAdapter;
+        _currentAdapterConfig.IsDhcp = IsDhcpv4;
+        _currentAdapterConfig.IsDhcpV6 = IsDhcpv6;
+        _currentAdapterConfig.Gateway = Gatewaysv4.FirstOrDefault() ?? string.Empty;
+        _currentAdapterConfig.GatewayV6 = Gatewaysv6.FirstOrDefault() ?? string.Empty;
+        _currentAdapterConfig.DnsServersV4 = new ObservableCollection<string>(DnsServersListv4.Where(d => !string.IsNullOrEmpty(d)));
+        _currentAdapterConfig.DnsServersV6 = new ObservableCollection<string>(DnsServersListv6.Where(d => !string.IsNullOrEmpty(d)));
+        _currentAdapterConfig.IpAddresses = new ObservableCollection<IpAddressConfig>(IpAddressesv4.Select(ip => new IpAddressConfig 
+        { 
+            IpAddress = ip.IpAddress, 
+            SubnetMask = ip.SubnetMask 
+        }));
+        _currentAdapterConfig.IpAddressesV6 = new ObservableCollection<Ipv6AddressConfig>(IpAddressesv6.Select(ip => new Ipv6AddressConfig 
+        { 
+            IpAddress = ip.IpAddress, 
+            PrefixLength = ip.PrefixLength 
+        }));
 
-        foreach (var ipAddr in IpAddressesv4)
-        {
-            adapterConfig.IpAddresses.Add(new IpAddressConfig 
-            { 
-                IpAddress = ipAddr.IpAddress, 
-                SubnetMask = ipAddr.SubnetMask 
-            });
-        }
-
-        foreach (var ipAddr in IpAddressesv6)
-        {
-            adapterConfig.IpAddressesV6.Add(new Ipv6AddressConfig 
-            { 
-                IpAddress = ipAddr.IpAddress, 
-                PrefixLength = ipAddr.PrefixLength 
-            });
-        }
-
-        SelectedConfiguration.AdapterConfigurations.Add(adapterConfig);
+        // Convert ViewModel AdapterConfiguration to Model and add to configuration
+        var modelAdapterConfig = _currentAdapterConfig.ToModel();
+        SelectedConfiguration.AdapterConfigurations.Add(modelAdapterConfig);
         StatusMessage = $"Configuration '{SelectedConfiguration.Name}' applied successfully";
         _persistenceService.SaveConfiguration(SelectedConfiguration);
     }
@@ -359,41 +355,33 @@ public class MainViewModel : INotifyPropertyChanged
         // Check if configuration with this name already exists
         var existingConfig = Configurations.FirstOrDefault(c => c.Name == ConfigurationName);
 
+        // Populate current adapter config from UI state
+        _currentAdapterConfig.AdapterName = SelectedAdapter;
+        _currentAdapterConfig.IsDhcp = IsDhcpv4;
+        _currentAdapterConfig.IsDhcpV6 = IsDhcpv6;
+        _currentAdapterConfig.Gateway = Gatewaysv4.FirstOrDefault() ?? string.Empty;
+        _currentAdapterConfig.GatewayV6 = Gatewaysv6.FirstOrDefault() ?? string.Empty;
+        _currentAdapterConfig.DnsServersV4 = new ObservableCollection<string>(DnsServersListv4.Where(d => !string.IsNullOrEmpty(d)));
+        _currentAdapterConfig.DnsServersV6 = new ObservableCollection<string>(DnsServersListv6.Where(d => !string.IsNullOrEmpty(d)));
+        _currentAdapterConfig.IpAddresses = new ObservableCollection<IpAddressConfig>(IpAddressesv4.Select(ip => new IpAddressConfig 
+        { 
+            IpAddress = ip.IpAddress, 
+            SubnetMask = ip.SubnetMask 
+        }));
+        _currentAdapterConfig.IpAddressesV6 = new ObservableCollection<Ipv6AddressConfig>(IpAddressesv6.Select(ip => new Ipv6AddressConfig 
+        { 
+            IpAddress = ip.IpAddress, 
+            PrefixLength = ip.PrefixLength 
+        }));
+
+        // Convert ViewModel AdapterConfiguration to Model
+        var modelAdapterConfig = _currentAdapterConfig.ToModel();
+
         if (existingConfig != null)
         {
             // Update existing configuration
             existingConfig.AdapterConfigurations.Clear();
-
-            var adapterConfig = new AdapterConfiguration
-            {
-                AdapterName = SelectedAdapter,
-                IsDhcp = IsDhcpv4,
-                IsDhcpV6 = IsDhcpv6,
-                Gateway = Gatewaysv4.FirstOrDefault() ?? string.Empty,
-                GatewayV6 = Gatewaysv6.FirstOrDefault() ?? string.Empty,
-                DnsServersV4 = DnsServersListv4.Where(d => !string.IsNullOrEmpty(d)).ToList(),
-                DnsServersV6 = DnsServersListv6.Where(d => !string.IsNullOrEmpty(d)).ToList()
-            };
-
-            foreach (var ipAddr in IpAddressesv4)
-            {
-                adapterConfig.IpAddresses.Add(new IpAddressConfig 
-                { 
-                    IpAddress = ipAddr.IpAddress, 
-                    SubnetMask = ipAddr.SubnetMask 
-                });
-            }
-
-            foreach (var ipAddr in IpAddressesv6)
-            {
-                adapterConfig.IpAddressesV6.Add(new Ipv6AddressConfig 
-                { 
-                    IpAddress = ipAddr.IpAddress, 
-                    PrefixLength = ipAddr.PrefixLength 
-                });
-            }
-
-            existingConfig.AdapterConfigurations.Add(adapterConfig);
+            existingConfig.AdapterConfigurations.Add(modelAdapterConfig);
             StatusMessage = $"Configuration '{ConfigurationName}' updated successfully";
             _persistenceService.SaveConfiguration(existingConfig);
         }
@@ -401,37 +389,7 @@ public class MainViewModel : INotifyPropertyChanged
         {
             // Create new configuration
             var newConfig = new NetworkConfiguration(ConfigurationName);
-
-            var adapterConfig = new AdapterConfiguration
-            {
-                AdapterName = SelectedAdapter,
-                IsDhcp = IsDhcpv4,
-                IsDhcpV6 = IsDhcpv6,
-                Gateway = Gatewaysv4.FirstOrDefault() ?? string.Empty,
-                GatewayV6 = Gatewaysv6.FirstOrDefault() ?? string.Empty,
-                DnsServersV4 = DnsServersListv4.Where(d => !string.IsNullOrEmpty(d)).ToList(),
-                DnsServersV6 = DnsServersListv6.Where(d => !string.IsNullOrEmpty(d)).ToList()
-            };
-
-            foreach (var ipAddr in IpAddressesv4)
-            {
-                adapterConfig.IpAddresses.Add(new IpAddressConfig 
-                { 
-                    IpAddress = ipAddr.IpAddress, 
-                    SubnetMask = ipAddr.SubnetMask 
-                });
-            }
-
-            foreach (var ipAddr in IpAddressesv6)
-            {
-                adapterConfig.IpAddressesV6.Add(new Ipv6AddressConfig 
-                { 
-                    IpAddress = ipAddr.IpAddress, 
-                    PrefixLength = ipAddr.PrefixLength 
-                });
-            }
-
-            newConfig.AdapterConfigurations.Add(adapterConfig);
+            newConfig.AdapterConfigurations.Add(modelAdapterConfig);
             Configurations.Add(newConfig);
             SelectedConfiguration = newConfig;
             StatusMessage = $"Configuration '{ConfigurationName}' saved successfully";
@@ -734,6 +692,10 @@ public class MainViewModel : INotifyPropertyChanged
         if (_selectedConfiguration.AdapterConfigurations.Count > 0)
         {
             var adapterConfig = _selectedConfiguration.AdapterConfigurations[0];
+
+            // Load ViewModel AdapterConfiguration from model
+            _currentAdapterConfig = AdapterConfiguration.FromModel(adapterConfig);
+
             SelectedAdapter = adapterConfig.AdapterName;
             IsDhcpv4 = adapterConfig.IsDhcp;
             IsDhcpv6 = adapterConfig.IsDhcpV6;
