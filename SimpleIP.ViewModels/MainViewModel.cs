@@ -11,7 +11,7 @@ public class RelayCommand : ICommand
 {
     private readonly Action<object?> _execute;
     private readonly Predicate<object?>? _canExecute;
-    private readonly List<EventHandler> _canExecuteChangedHandlers = new();
+    private readonly List<EventHandler> _canExecuteChangedHandlers = [];
 
     public event EventHandler? CanExecuteChanged
     {
@@ -200,14 +200,14 @@ public class MainViewModel : INotifyPropertyChanged
     {
         _persistenceService = new ConfigurationPersistenceService();
 
-        _availableAdapters = new ObservableCollection<string>();
-        _ipAddressesv4 = new ObservableCollection<IpAddressConfig>();
-        _ipAddressesv6 = new ObservableCollection<Ipv6AddressConfig>();
-        _gatewaysv4 = new ObservableCollection<string>();
-        _gatewaysv6 = new ObservableCollection<string>();
-        _dnsServersListv4 = new ObservableCollection<string>();
-        _dnsServersListv6 = new ObservableCollection<string>();
-        _configurations = new ObservableCollection<NetworkConfiguration>();
+        _availableAdapters = [];
+        _ipAddressesv4 = [];
+        _ipAddressesv6 = [];
+        _gatewaysv4 = [];
+        _gatewaysv6 = [];
+        _dnsServersListv4 = [];
+        _dnsServersListv6 = [];
+        _configurations = [];
 
         // Load persisted configurations
         var savedConfigurations = _persistenceService.LoadConfigurations();

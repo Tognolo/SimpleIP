@@ -19,10 +19,10 @@ public class AdapterConfiguration
     public bool IsDhcpV6 { get; set; } = false;
     public string? Gateway { get; set; }
     public string? GatewayV6 { get; set; }
-    public List<IpAddressConfig> IpAddresses { get; set; } = new();
-    public List<Ipv6AddressConfig> IpAddressesV6 { get; set; } = new();
-    public List<string> DnsServersV4 { get; set; } = new();
-    public List<string> DnsServersV6 { get; set; } = new();
+    public List<IpAddressConfig> IpAddresses { get; set; } = [];
+    public List<Ipv6AddressConfig> IpAddressesV6 { get; set; } = [];
+    public List<string> DnsServersV4 { get; set; } = [];
+    public List<string> DnsServersV6 { get; set; } = [];
     public bool DhcpDns { get; set; } = false;
 
     // Backward compatibility
@@ -37,7 +37,7 @@ public class NetworkConfiguration
 {
     public string Name { get; set; } = string.Empty;
     public DateTime CreatedDate { get; set; } = DateTime.Now;
-    public List<AdapterConfiguration> AdapterConfigurations { get; set; } = new();
+    public List<AdapterConfiguration> AdapterConfigurations { get; set; } = [];
 
     public NetworkConfiguration()
     {

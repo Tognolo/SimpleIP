@@ -1,7 +1,5 @@
 using SimpleIP.Models;
-using System.IO;
 using System.Text.Json;
-using System.Windows;
 
 namespace SimpleIP.Services
 {
@@ -55,63 +53,39 @@ namespace SimpleIP.Services
 
         public bool SaveConfiguration(NetworkConfiguration configuration)
         {
-            try
-            {
-                var fileName = SanitizeFileName(configuration.Name) + ".json";
-                var filePath = Path.Combine(_configDirectory, fileName);
+            var fileName = SanitizeFileName(configuration.Name) + ".json";
+            var filePath = Path.Combine(_configDirectory, fileName);
 
-                var json = JsonSerializer.Serialize(configuration, _options);
-                File.WriteAllText(filePath, json);
+            var json = JsonSerializer.Serialize(configuration, _options);
+            File.WriteAllText(filePath, json);
 
-                return true;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error saving configuration: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                return false;
-            }
+            return true;
         }
 
         public NetworkConfiguration? LoadConfiguration(string name)
         {
-            try
-            {
-                var fileName = SanitizeFileName(name) + ".json";
-                var filePath = Path.Combine(_configDirectory, fileName);
+            var fileName = SanitizeFileName(name) + ".json";
+            var filePath = Path.Combine(_configDirectory, fileName);
 
-                if (!File.Exists(filePath))
-                    return null;
-
-                var json = File.ReadAllText(filePath);
-                return JsonSerializer.Deserialize<NetworkConfiguration>(json);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading configuration: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (!File.Exists(filePath))
                 return null;
-            }
+
+            var json = File.ReadAllText(filePath);
+            return JsonSerializer.Deserialize<NetworkConfiguration>(json);
         }
 
         public bool DeleteConfiguration(string name)
         {
-            try
-            {
-                var fileName = SanitizeFileName(name) + ".json";
-                var filePath = Path.Combine(_configDirectory, fileName);
+            var fileName = SanitizeFileName(name) + ".json";
+            var filePath = Path.Combine(_configDirectory, fileName);
 
-                if (File.Exists(filePath))
-                {
-                    File.Delete(filePath);
-                    return true;
-                }
-
-                return false;
-            }
-            catch (Exception ex)
+            if (File.Exists(filePath))
             {
-                MessageBox.Show($"Error deleting configuration: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                return false;
+                File.Delete(filePath);
+                return true;
             }
+
+            return false;
         }
 
         private static string SanitizeFileName(string fileName)

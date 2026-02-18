@@ -1,6 +1,5 @@
 using SimpleIP.Models;
 using SimpleIP.ViewModels;
-using Xunit;
 
 namespace SimpleIP.Tests;
 

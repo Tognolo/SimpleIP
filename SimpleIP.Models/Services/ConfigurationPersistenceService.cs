@@ -1,5 +1,4 @@
 using SimpleIP.Models;
-using System.IO;
 using System.Text.Json;
 
 namespace SimpleIP.ViewModels.Services;
@@ -32,18 +31,18 @@ public class ConfigurationPersistenceService
         {
             if (!File.Exists(_configurationsFilePath))
             {
-                return new List<NetworkConfiguration>();
+                return [];
             }
 
             var json = File.ReadAllText(_configurationsFilePath);
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var configurations = JsonSerializer.Deserialize<List<NetworkConfiguration>>(json, options);
-            return configurations ?? new List<NetworkConfiguration>();
+            return configurations ?? [];
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error loading configurations: {ex.Message}");
-            return new List<NetworkConfiguration>();
+            return [];
         }
     }
 
